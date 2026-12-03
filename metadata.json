@@ -1,0 +1,6 @@
+{
+  "name": "Compass OS",
+  "description": "A lightweight, repeatable Career Operating System with a 7-question strategist intake, 9 interactive tracking and decision modules, personalized examples, 30-minute MVPs, and a 30-day launch plan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
