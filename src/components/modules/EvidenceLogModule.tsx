@@ -8,7 +8,9 @@ interface EvidenceLogModuleProps {
 }
 
 const CATEGORIES: EvidenceEntry['category'][] = [
-  'Win & Metric',
+  'Project',
+  'Certificate',
+  'Hackathon Win',
   'Feedback',
   'Interview Story',
 ];
@@ -25,7 +27,7 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
   }>({
     date: new Date().toISOString().slice(0, 10),
     title: '',
-    category: 'Win & Metric',
+    category: 'Project',
     impactMetric: '',
     storyContext: '',
   });
@@ -49,7 +51,7 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
         date: draft.date,
         title: draft.title.trim(),
         category: draft.category,
-        impactMetric: draft.impactMetric.trim() || 'Pending quantification',
+        impactMetric: draft.impactMetric.trim() || 'Completed & documented',
         storyContext: draft.storyContext.trim(),
       },
       ...entries,
@@ -57,7 +59,7 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
     setDraft({
       date: new Date().toISOString().slice(0, 10),
       title: '',
-      category: 'Win & Metric',
+      category: 'Project',
       impactMetric: '',
       storyContext: '',
     });
@@ -65,7 +67,6 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
-      {/* Toolbar */}
       <div className="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-slate-50/50">
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/70 p-1 self-start">
           {(['All', ...CATEGORIES] as const).map((cat) => (
@@ -90,15 +91,16 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter wins, metrics, stories..."
+            placeholder="Filter projects, certificates..."
             className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none"
           />
         </div>
       </div>
 
-      {/* Add entry form */}
       <div className="p-6 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900">Log New Proof Point</h3>
+        <h3 className="text-sm font-semibold text-slate-900">
+          Log Student Achievement, Project, or Certificate
+        </h3>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           <input
             type="date"
@@ -123,14 +125,14 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
             type="text"
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            placeholder="Win or story headline..."
+            placeholder="Project, certificate, or win..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
           <input
             type="text"
             value={draft.impactMetric}
             onChange={(e) => setDraft({ ...draft, impactMetric: e.target.value })}
-            placeholder="Quantified metric (e.g. -32% latency)..."
+            placeholder="Outcome (e.g. Top 5 of 40 teams)..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
         </div>
@@ -139,7 +141,7 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
             type="text"
             value={draft.storyContext}
             onChange={(e) => setDraft({ ...draft, storyContext: e.target.value })}
-            placeholder="Challenge, action taken, and stakeholder quote or outcome..."
+            placeholder="What you built, tools used, and what you learned..."
             className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
           <button
@@ -153,13 +155,12 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
         </div>
       </div>
 
-      {/* Table */}
       <div className="p-6">
         {filtered.length === 0 ? (
           <div className="py-10 text-center space-y-2">
-            <p className="text-sm font-medium text-slate-900">No evidence entries match this filter.</p>
+            <p className="text-sm font-medium text-slate-900">No achievements match this filter.</p>
             <p className="text-xs text-slate-500">
-              Capture one win, metric, or piece of feedback above—takes under 2 minutes.
+              Even a small class lab capstone or first GitHub repo counts—log it above.
             </p>
           </div>
         ) : (
@@ -169,9 +170,9 @@ export const EvidenceLogModule: React.FC<EvidenceLogModuleProps> = ({ entries, o
                 <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
                   <th className="py-2.5 pr-4">Date</th>
                   <th className="py-2.5 pr-4">Category</th>
-                  <th className="py-2.5 pr-4">Headline</th>
-                  <th className="py-2.5 pr-4">Quantified Impact</th>
-                  <th className="py-2.5 pr-4">Context & Story</th>
+                  <th className="py-2.5 pr-4">Title</th>
+                  <th className="py-2.5 pr-4">Outcome</th>
+                  <th className="py-2.5 pr-4">Details</th>
                   <th className="py-2.5 w-10"></th>
                 </tr>
               </thead>

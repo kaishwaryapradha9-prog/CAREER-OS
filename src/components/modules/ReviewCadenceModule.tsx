@@ -12,7 +12,7 @@ type CadenceMode = ReviewEntry['cadence'];
 const CADENCE_SECONDS: Record<CadenceMode, number> = {
   'Weekly (15m)': 15 * 60,
   'Monthly (1h)': 60 * 60,
-  'Quarterly (Half-Day)': 240 * 60,
+  'Semester Reset': 120 * 60,
 };
 
 export const ReviewCadenceModule: React.FC<ReviewCadenceModuleProps> = ({ data, onChange }) => {
@@ -76,7 +76,7 @@ export const ReviewCadenceModule: React.FC<ReviewCadenceModuleProps> = ({ data, 
         {/* Cadence selector + built-in review timer */}
         <div className="p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-slate-50/50">
           <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/70 p-1 self-start">
-            {(['Weekly (15m)', 'Monthly (1h)', 'Quarterly (Half-Day)'] as CadenceMode[]).map(
+            {(['Weekly (15m)', 'Monthly (1h)', 'Semester Reset'] as CadenceMode[]).map(
               (mode) => (
                 <button
                   key={mode}

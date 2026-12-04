@@ -9,17 +9,19 @@ interface OpportunityPipelineModuleProps {
 
 const STAGES: OpportunityItem['stage'][] = [
   'Target',
-  'Warm Intro',
+  'Applied',
   'Active Loop',
-  'Offer / Decision',
+  'Offer / Selected',
   'Archived',
 ];
 
 const TYPES: OpportunityItem['type'][] = [
-  'Role',
-  'Internal Project',
-  'Advisory / Side',
-  'Exploratory Chat',
+  'Hackathon',
+  'Internship',
+  'Workshop',
+  'Competition',
+  'Program',
+  'Project',
 ];
 
 export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps> = ({
@@ -36,7 +38,7 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
     northStarFit: number;
   }>({
     name: '',
-    type: 'Role',
+    type: 'Hackathon',
     stage: 'Target',
     nextAction: '',
     dueDate: new Date().toISOString().slice(0, 10),
@@ -57,13 +59,13 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
         id: `opp-${Date.now()}`,
         ...draft,
         name: draft.name.trim(),
-        nextAction: draft.nextAction.trim() || 'Define next concrete action',
+        nextAction: draft.nextAction.trim() || 'Check eligibility & registration form',
       },
       ...items,
     ]);
     setDraft({
       name: '',
-      type: 'Role',
+      type: 'Hackathon',
       stage: 'Target',
       nextAction: '',
       dueDate: new Date().toISOString().slice(0, 10),
@@ -73,7 +75,6 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
-      {/* Stage filter bar */}
       <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/70 p-1">
           {(['All', ...STAGES] as const).map((st) => (
@@ -92,19 +93,20 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
           ))}
         </div>
         <span className="font-mono text-xs text-slate-500 tabular-nums">
-          {items.filter((i) => i.stage !== 'Archived').length} active opportunities
+          {items.filter((i) => i.stage !== 'Archived').length} tracked items
         </span>
       </div>
 
-      {/* Add row */}
       <div className="p-6 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900">Add Role, Project, or Conversation</h3>
+        <h3 className="text-sm font-semibold text-slate-900">
+          Track Hackathon, Internship, or Program
+        </h3>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
           <input
             type="text"
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            placeholder="Role, project, or company..."
+            placeholder="Event, internship, or competition..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none lg:col-span-2"
           />
           <select
@@ -137,7 +139,7 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
             type="text"
             value={draft.nextAction}
             onChange={(e) => setDraft({ ...draft, nextAction: e.target.value })}
-            placeholder="Next action..."
+            placeholder="Next step..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
           <button
@@ -151,13 +153,12 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
         </div>
       </div>
 
-      {/* Table */}
       <div className="p-6">
         {filtered.length === 0 ? (
           <div className="py-10 text-center space-y-2">
-            <p className="text-sm font-medium text-slate-900">No opportunities in this stage.</p>
+            <p className="text-sm font-medium text-slate-900">No items in this stage.</p>
             <p className="text-xs text-slate-500">
-              Keep at least 2–3 low-friction exploratory items active so you never negotiate from desperation.
+              Browse the Opportunities block to add beginner hackathons, workshops, and internships in one click.
             </p>
           </div>
         ) : (
@@ -168,9 +169,9 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
                   <th className="py-2.5 pr-4">Opportunity</th>
                   <th className="py-2.5 pr-4">Type</th>
                   <th className="py-2.5 pr-4">Stage</th>
-                  <th className="py-2.5 pr-4 text-right">Fit (1–5)</th>
+                  <th className="py-2.5 pr-4 text-right">Fit</th>
                   <th className="py-2.5 pr-4">Next Action</th>
-                  <th className="py-2.5 pr-4">Due</th>
+                  <th className="py-2.5 pr-4">Deadline</th>
                   <th className="py-2.5 w-10"></th>
                 </tr>
               </thead>
@@ -201,7 +202,7 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
                     </td>
                     <td className="py-3 pr-4 text-right">
                       <select
-                        aria-label={`North Star fit for ${item.name}`}
+                        aria-label={`Fit for ${item.name}`}
                         value={item.northStarFit}
                         onChange={(e) =>
                           updateItem(item.id, { northStarFit: Number(e.target.value) })
@@ -226,7 +227,7 @@ export const OpportunityPipelineModule: React.FC<OpportunityPipelineModuleProps>
                     <td className="py-3 pr-4">
                       <input
                         type="date"
-                        aria-label={`Due date for ${item.name}`}
+                        aria-label={`Deadline for ${item.name}`}
                         value={item.dueDate}
                         onChange={(e) => updateItem(item.id, { dueDate: e.target.value })}
                         className="font-mono text-xs tabular-nums rounded border border-slate-200 px-2 py-1 text-slate-600"

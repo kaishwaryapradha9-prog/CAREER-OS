@@ -13,10 +13,10 @@ interface NetworkEngineModuleProps {
 }
 
 const TIERS: NetworkContact['tier'][] = [
-  'Inner Circle',
-  'Peer Ally',
-  'Sponsor / Mentor',
-  'Target Connection',
+  'Classmate / Peer',
+  'Senior / Alumni',
+  'Faculty / Mentor',
+  'Recruiter / Industry',
 ];
 
 export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, onChange }) => {
@@ -29,13 +29,16 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
   }>({
     name: '',
     roleAndOrg: '',
-    tier: 'Peer Ally',
+    tier: 'Senior / Alumni',
     cadenceDays: 30,
     valueAddIdea: '',
   });
 
   const touchedCount = data.contacts.filter((c) => c.touchedThisWeek).length;
-  const pct = Math.min(100, Math.round((touchedCount / Math.max(1, data.weeklyTouchpointTarget)) * 100));
+  const pct = Math.min(
+    100,
+    Math.round((touchedCount / Math.max(1, data.weeklyTouchpointTarget)) * 100)
+  );
 
   const toggleTouched = (id: string) => {
     const today = new Date().toISOString().slice(0, 10);
@@ -62,11 +65,12 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
         {
           id: `net-${Date.now()}`,
           name: draft.name.trim(),
-          roleAndOrg: draft.roleAndOrg.trim(),
+          roleAndOrg: draft.roleAndOrg.trim() || 'Campus peer / mentor',
           tier: draft.tier,
           cadenceDays: draft.cadenceDays,
           lastTouchDate: new Date().toISOString().slice(0, 10),
-          valueAddIdea: draft.valueAddIdea.trim() || 'Share relevant article or warm intro',
+          valueAddIdea:
+            draft.valueAddIdea.trim() || 'Share project update or ask 1 specific question',
           touchedThisWeek: false,
         },
       ],
@@ -74,7 +78,7 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
     setDraft({
       name: '',
       roleAndOrg: '',
-      tier: 'Peer Ally',
+      tier: 'Senior / Alumni',
       cadenceDays: 30,
       valueAddIdea: '',
     });
@@ -82,12 +86,13 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
-      {/* Weekly target header */}
       <div className="p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-slate-900">Weekly Relationship Quota</h3>
+          <h3 className="text-sm font-semibold text-slate-900">
+            Student Network Quota (Peers, Seniors & Mentors)
+          </h3>
           <p className="text-xs text-slate-600">
-            Lightweight consistency beats bursts of awkward networking when you need a job.
+            Great internships and hackathon teams come from genuine classmates, college seniors, and alumni—not cold mass messages.
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -95,7 +100,7 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
             <p className="font-mono text-lg font-semibold text-slate-900 tabular-nums">
               {touchedCount} / {data.weeklyTouchpointTarget}
             </p>
-            <p className="text-xs text-slate-500">touchpoints this week</p>
+            <p className="text-xs text-slate-500">check-ins this week</p>
           </div>
           <label className="flex items-center gap-2 text-xs text-slate-600">
             <span>Target/wk</span>
@@ -116,7 +121,6 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
         </div>
       </div>
 
-      {/* Progress strip */}
       <div className="px-6 py-3 bg-slate-50/50">
         <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
           <div
@@ -128,9 +132,8 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
         </div>
       </div>
 
-      {/* Add contact */}
       <div className="p-6 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900">Add Key Relationship</h3>
+        <h3 className="text-sm font-semibold text-slate-900">Add Peer, Senior, or Mentor</h3>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
           <input
             type="text"
@@ -143,7 +146,7 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
             type="text"
             value={draft.roleAndOrg}
             onChange={(e) => setDraft({ ...draft, roleAndOrg: e.target.value })}
-            placeholder="Role & company..."
+            placeholder="Year / Club / Company..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
           <select
@@ -173,7 +176,7 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
             type="text"
             value={draft.valueAddIdea}
             onChange={(e) => setDraft({ ...draft, valueAddIdea: e.target.value })}
-            placeholder="How to add value..."
+            placeholder="Conversation topic..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
           <button
@@ -187,7 +190,6 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
         </div>
       </div>
 
-      {/* Contacts table */}
       <div className="p-6">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -195,10 +197,10 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
               <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
                 <th className="py-2.5 pr-4">This Week</th>
                 <th className="py-2.5 pr-4">Person</th>
-                <th className="py-2.5 pr-4">Tier</th>
+                <th className="py-2.5 pr-4">Group</th>
                 <th className="py-2.5 pr-4 text-right">Cadence</th>
                 <th className="py-2.5 pr-4">Last Touch</th>
-                <th className="py-2.5 pr-4">Value-Add Idea</th>
+                <th className="py-2.5 pr-4">How to Connect / Add Value</th>
                 <th className="py-2.5 w-10"></th>
               </tr>
             </thead>
@@ -216,7 +218,7 @@ export const NetworkEngineModule: React.FC<NetworkEngineModuleProps> = ({ data, 
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
-                      {c.touchedThisWeek ? 'Touched' : 'Log Touch'}
+                      {c.touchedThisWeek ? 'Connected' : 'Log Check-In'}
                     </button>
                   </td>
                   <td className="py-3 pr-4">

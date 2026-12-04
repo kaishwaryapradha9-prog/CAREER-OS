@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import type { MetricIndicator } from '../../types/careerOs';
+import type { MetricIndicator, SkillItem } from '../../types/careerOs';
 
 interface MetricsDashboardModuleProps {
   metrics: MetricIndicator[];
   onChange: (next: MetricIndicator[]) => void;
+  skills: SkillItem[];
   liveCounts: {
     activeOpportunities: number;
     weeklyTouchpoints: number;
@@ -12,12 +13,16 @@ interface MetricsDashboardModuleProps {
     evidenceCount: number;
     shippedGoals: number;
     totalGoals: number;
+    completedProjects: number;
+    prepDone: number;
+    prepTotal: number;
   };
 }
 
 export const MetricsDashboardModule: React.FC<MetricsDashboardModuleProps> = ({
   metrics,
   onChange,
+  skills,
   liveCounts,
 }) => {
   const [typeFilter, setTypeFilter] = useState<'All' | 'Leading' | 'Lagging'>('All');
@@ -67,36 +72,144 @@ export const MetricsDashboardModule: React.FC<MetricsDashboardModuleProps> = ({
     });
   };
 
+  const roadmapPct =
+    liveCounts.totalGoals > 0
+      ? Math.round((liveCounts.shippedGoals / liveCounts.totalGoals) * 100)
+      : 0;
+  const prepPct =
+    liveCounts.prepTotal > 0
+      ? Math.round((liveCounts.prepDone / liveCounts.prepTotal) * 100)
+      : 0;
+  const networkPct = Math.min(
+    100,
+    Math.round((liveCounts.weeklyTouchpoints / Math.max(1, liveCounts.weeklyTarget)) * 100)
+  );
+
   return (
     <div className="space-y-6">
-      {/* Live computed telemetry strip from user's active trackers */}
+      {/* Live telemetry KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-slate-500">Weekly Network Touchpoints</p>
+          <p className="text-xs text-slate-500">Portfolio Projects Shipped</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {liveCounts.weeklyTouchpoints} / {liveCounts.weeklyTarget}
+            {liveCounts.completedProjects}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-slate-500">Evidence Entries Logged</p>
-          <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {liveCounts.evidenceCount}
-          </p>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-slate-500">Active Pipeline Items</p>
-          <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {liveCounts.activeOpportunities}
-          </p>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-slate-500">90-Day Skills Shipped</p>
+          <p className="text-xs text-slate-500">Roadmap Milestones Shipped</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
             {liveCounts.shippedGoals} / {liveCounts.totalGoals}
           </p>
         </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
+          <p className="text-xs text-slate-500">Interview Prep Topics Ready</p>
+          <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+            {liveCounts.prepDone} / {liveCounts.prepTotal}
+          </p>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
+          <p className="text-xs text-slate-500">Tracked Events & Internships</p>
+          <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+            {liveCounts.activeOpportunities}
+          </p>
+        </div>
       </div>
 
+      {/* Visual Career Development Analytics Charts */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Chart 1: Skill Strength vs Market Demand */}
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Skill Strength vs. Market Demand
+            </h3>
+            <span className="text-xs text-slate-500">Scale 1–5</span>
+          </div>
+          <div className="space-y-3.5">
+            {skills.slice(0, 6).map((s) => (
+              <div key={s.id} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-slate-800 truncate pr-2">{s.skill}</span>
+                  <span className="font-mono text-slate-500 tabular-nums shrink-0">
+                    You {s.strength}/5 · Market {s.marketDemand}/5
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-blue-700 rounded"
+                      style={{ width: `${(s.strength / 5) * 100}%` }}
+                    />
+                  </div>
+                  <div className="h-1.5 w-full rounded bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-slate-400 rounded"
+                      style={{ width: `${(s.marketDemand / 5) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center gap-6 pt-2 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-4 rounded bg-blue-700 inline-block" />
+              Current Strength
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-4 rounded bg-slate-400 inline-block" />
+              Market Demand
+            </span>
+          </div>
+        </div>
+
+        {/* Chart 2: Student Career Readiness Breakdown */}
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Ecosystem Readiness Analytics
+          </h3>
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="font-medium text-slate-800">Roadmap Execution</span>
+                <span className="font-mono tabular-nums text-slate-600">{roadmapPct}%</span>
+              </div>
+              <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-full bg-blue-700 rounded-full" style={{ width: `${roadmapPct}%` }} />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="font-medium text-slate-800">Internship & Technical Prep</span>
+                <span className="font-mono tabular-nums text-slate-600">{prepPct}%</span>
+              </div>
+              <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${prepPct}%` }} />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="font-medium text-slate-800">Weekly Peer & Mentor Quota</span>
+                <span className="font-mono tabular-nums text-slate-600">{networkPct}%</span>
+              </div>
+              <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-full bg-amber-600 rounded-full" style={{ width: `${networkPct}%` }} />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-xs text-slate-600">
+              <span>Evidence Entries Recorded</span>
+              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                {liveCounts.evidenceCount} proof points
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Indicators Table */}
       <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
         <div className="px-6 py-4 flex items-center justify-between gap-4 bg-slate-50/50">
           <div className="flex items-center gap-1 rounded-lg bg-slate-200/70 p-1">

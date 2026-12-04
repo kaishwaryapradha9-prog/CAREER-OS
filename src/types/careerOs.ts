@@ -1,4 +1,9 @@
+export type StudentSkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
+
 export interface IntakeProfile {
+  studentName: string;
+  collegeAndMajor: string;
+  skillLevel: StudentSkillLevel;
   roleAndIndustry: string;
   yearsExperience: string;
   horizons: string;
@@ -40,7 +45,7 @@ export interface EvidenceEntry {
   id: string;
   date: string;
   title: string;
-  category: 'Win & Metric' | 'Feedback' | 'Interview Story';
+  category: 'Project' | 'Certificate' | 'Hackathon Win' | 'Feedback' | 'Interview Story';
   impactMetric: string;
   storyContext: string;
 }
@@ -48,18 +53,31 @@ export interface EvidenceEntry {
 export interface OpportunityItem {
   id: string;
   name: string;
-  type: 'Role' | 'Internal Project' | 'Advisory / Side' | 'Exploratory Chat';
-  stage: 'Target' | 'Warm Intro' | 'Active Loop' | 'Offer / Decision' | 'Archived';
+  type: 'Hackathon' | 'Internship' | 'Workshop' | 'Competition' | 'Program' | 'Project';
+  stage: 'Target' | 'Applied' | 'Active Loop' | 'Offer / Selected' | 'Archived';
   nextAction: string;
   dueDate: string;
   northStarFit: number; // 1-5
+}
+
+export interface CuratedOpportunity {
+  id: string;
+  title: string;
+  organizer: string;
+  category: 'Hackathon' | 'Internship' | 'Workshop' | 'Competition' | 'Program';
+  eligibility: string;
+  deadline: string;
+  registrationUrl: string;
+  requirements: string;
+  difficulty: 'Beginner-Friendly' | 'Intermediate' | 'Competitive';
+  savedToPipeline: boolean;
 }
 
 export interface NetworkContact {
   id: string;
   name: string;
   roleAndOrg: string;
-  tier: 'Inner Circle' | 'Peer Ally' | 'Sponsor / Mentor' | 'Target Connection';
+  tier: 'Classmate / Peer' | 'Senior / Alumni' | 'Faculty / Mentor' | 'Recruiter / Industry';
   cadenceDays: number;
   lastTouchDate: string;
   valueAddIdea: string;
@@ -73,7 +91,78 @@ export interface LearningGoal {
   practiceProject: string;
   proofArtifact: string;
   targetDay: string;
+  timeframe: 'Weekly' | 'Monthly' | 'Semester';
+  level: StudentSkillLevel;
   status: 'Not Started' | 'In Progress' | 'Shipped';
+}
+
+export interface LearnResource {
+  id: string;
+  topic: string;
+  languageOrSkill: string;
+  level: StudentSkillLevel;
+  resourceTitle: string;
+  provider: string;
+  url: string;
+  isFree: boolean;
+  reason: string;
+  completed: boolean;
+}
+
+export interface ProjectIdea {
+  id: string;
+  title: string;
+  difficulty: StudentSkillLevel;
+  description: string;
+  objectives: string[];
+  techStack: string[];
+  estimatedHours: number;
+  adopted: boolean;
+}
+
+export interface StudentProject {
+  id: string;
+  title: string;
+  description: string;
+  techStack: string[];
+  githubUrl: string;
+  liveUrl: string;
+  outcome: string;
+  date: string;
+  featured: boolean;
+}
+
+export interface ProfessionalIdentityData {
+  headline: string;
+  summary: string;
+  educationLine: string;
+  targetRoles: string[];
+  linkedinChecklist: Array<{ id: string; item: string; done: boolean }>;
+  githubChecklist: Array<{ id: string; item: string; done: boolean }>;
+  resumeBullets: Array<{ id: string; sourceTitle: string; bullet: string }>;
+}
+
+export interface PrepTopic {
+  id: string;
+  topic: string;
+  category: 'DSA & Problem Solving' | 'Core CS' | 'Web & Systems' | 'Aptitude & Reasoning' | 'Communication';
+  mastery: number; // 1-5
+  nextDrill: string;
+  done: boolean;
+}
+
+export interface PrepScheduleItem {
+  id: string;
+  weekLabel: string;
+  focus: string;
+  task: string;
+  done: boolean;
+}
+
+export interface InternshipPrepData {
+  technicalTopics: PrepTopic[];
+  prepSchedule: PrepScheduleItem[];
+  resumeNotes: string;
 }
 
 export interface DecisionCriterion {
@@ -94,7 +183,7 @@ export interface DecisionEvaluation {
 export interface ReviewEntry {
   id: string;
   date: string;
-  cadence: 'Weekly (15m)' | 'Monthly (1h)' | 'Quarterly (Half-Day)';
+  cadence: 'Weekly (15m)' | 'Monthly (1h)' | 'Semester Reset';
   answers: Record<string, string>;
 }
 
@@ -112,8 +201,19 @@ export interface MetricIndicator {
   target: string;
   current: string;
   unit: string;
-  cadence: 'Weekly' | 'Monthly' | 'Quarterly';
+  cadence: 'Weekly' | 'Monthly' | 'Semester';
   note: string;
+}
+
+export interface AgentMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  nextBestAction?: {
+    label: string;
+    targetSection: string;
+  };
+  timestamp: string;
 }
 
 export interface ModuleGuidance {
@@ -134,6 +234,23 @@ export type ModuleKey =
   | 'reviewCadence'
   | 'metricsDashboard';
 
+export type BuildingBlockKey =
+  | 'discover'
+  | 'roadmap'
+  | 'learnUpskill'
+  | 'buildShowcase'
+  | 'opportunities'
+  | 'identity'
+  | 'internshipsJobs'
+  | 'aiAgent';
+
+export type ActiveSection =
+  | 'overview'
+  | BuildingBlockKey
+  | ModuleKey
+  | 'launchPlan'
+  | 'guardrails';
+
 export interface LaunchWeek {
   week: number;
   title: string;
@@ -150,6 +267,7 @@ export interface AbandonmentGuardrail {
 
 export interface CareerOsState {
   generatedAt: string;
+  isDemoMode?: boolean;
   profile: IntakeProfile;
   strategistOverview: string;
   northStar: NorthStarData;
@@ -160,6 +278,7 @@ export interface CareerOsState {
   };
   evidenceLog: EvidenceEntry[];
   opportunityPipeline: OpportunityItem[];
+  curatedOpportunities: CuratedOpportunity[];
   networkEngine: {
     weeklyTouchpointTarget: number;
     contacts: NetworkContact[];
@@ -168,9 +287,17 @@ export interface CareerOsState {
     quarterTheme: string;
     goals: LearningGoal[];
   };
+  learnResources: LearnResource[];
+  projectsPortfolio: {
+    ideas: ProjectIdea[];
+    completedProjects: StudentProject[];
+  };
+  professionalIdentity: ProfessionalIdentityData;
+  internshipPrep: InternshipPrepData;
   decisionFramework: DecisionEvaluation;
   reviewCadence: ReviewCadenceConfig;
   metricsDashboard: MetricIndicator[];
+  agentMessages: AgentMessage[];
   moduleGuidance: Record<ModuleKey, ModuleGuidance>;
   launchPlan: LaunchWeek[];
   abandonmentGuardrails: AbandonmentGuardrail[];
